@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛР №3 — Второй закон Ньютона</title>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f6f9;
+  --white: #fff;
+  --border: #dde1e9;
+  --accent: #1d4ed8;
+  --green: #059669;
+  --orange: #d97706;
+  --red: #dc2626;
+  --purple: #7c3aed;
+  --text: #1e293b;
+  --muted: #64748b;
+  --light: #f1f5f9;
+  --blue-bg: #eff6ff;
+  --green-bg: #f0fdf4;
+  --orange-bg: #fffbeb;
+  --purple-bg: #f5f3ff;
+  --yellow-bg: #fefce8;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:14px; line-height:1.6; }
+
+/* HEADER */
+header {
+  background: var(--accent);
+  color:#fff;
+  padding:14px 28px;
+  display:flex; align-items:center; gap:14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+.badge { background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.35); border-radius:20px; padding:3px 12px; font-size:12px; font-weight:700; font-family:'IBM Plex Mono',monospace; }
+header h1 { font-size:16px; font-weight:700; }
+.hright { margin-left:auto; font-size:11px; opacity:.75; text-align:right; line-height:1.5; }
+
+.wrap { max-width:1080px; margin:0 auto; padding:22px 18px; }
+
+/* CARDS */
+.card { background:var(--white); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:20px; box-shadow:0 1px 4px rgba(0,0,0,.07); }
+.card-head { padding:11px 18px; font-weight:700; font-size:13px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); }
+.card-head.blue   { background:var(--blue-bg);   color:var(--accent); border-color:#bfdbfe; }
+.card-head.green  { background:var(--green-bg);  color:var(--green);  border-color:#bbf7d0; }
+.card-head.purple { background:var(--purple-bg); color:var(--purple); border-color:#ddd6fe; }
+.card-head.orange { background:var(--orange-bg); color:var(--orange); border-color:#fde68a; }
+.card-body { padding:18px; }
+
+/* INFO */
+.info { border-radius:8px; padding:14px 16px; margin-bottom:14px; border-left:4px solid; display:flex; gap:12px; }
+.info.goal   { background:var(--blue-bg);   border-color:var(--accent); }
+.info.theory { background:var(--green-bg);  border-color:var(--green);  }
+.info.tip    { background:var(--yellow-bg); border-color:var(--orange); }
+.info .ico   { font-size:22px; flex-shrink:0; margin-top:1px; }
+.info h3     { font-size:13px; font-weight:700; margin-bottom:4px; }
+.info p, .info li { font-size:13px; color:var(--muted); }
+.info ul { padding-left:18px; }
+
+/* SIM CANVAS */
+.sim-canvas { width:100%; height:170px; display:block; background:#0d1117; border-radius:8px; border:2px solid #30363d; margin-bottom:14px; }
+
+/* CONTROLS */
+.ctrl-row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+.ctrl-group { flex:1; min-width:140px; }
+.ctrl-group label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:4px; }
+.val-big { font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); }
+.val-big.fixed { color:var(--green); }
+.fixed-note { font-size:11px; color:var(--green); margin-top:2px; font-style:italic; }
+input[type=range] { width:100%; accent-color:var(--accent); margin-top:5px; }
+
+/* STATUS */
+.sim-status { padding:9px 14px; border-radius:7px; font-family:'IBM Plex Mono',monospace; font-size:12px; margin-bottom:12px; border:1px solid var(--border); background:var(--light); color:var(--muted); }
+.sim-status.running { background:#fef3c7; border-color:#fcd34d; color:#92400e; }
+.sim-status.done    { background:var(--green-bg); border-color:#6ee7b7; color:var(--green); font-weight:700; }
+
+/* BUTTONS */
+.btn-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+button { font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:700; border:none; border-radius:6px; padding:9px 18px; cursor:pointer; transition:filter .15s; }
+.btn-play  { background:var(--accent); color:#fff; }
+.btn-play:hover { filter:brightness(1.12); }
+.btn-green { background:var(--green); color:#fff; }
+.btn-reset { background:var(--light); color:var(--muted); border:1px solid var(--border); }
+.btn-reset:hover { color:var(--text); }
+button:disabled { opacity:.35; cursor:not-allowed; filter:none; }
+
+/* TIME RESULT BOX */
+.time-result {
+  display:none;
+  background:var(--yellow-bg);
+  border:2px solid var(--orange);
+  border-radius:8px;
+  padding:12px 16px;
+  margin-bottom:14px;
+}
+.time-result.show { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.time-result .tr-label { font-size:12px; font-weight:700; color:var(--orange); text-transform:uppercase; letter-spacing:.5px; }
+.time-result .tr-val { font-family:'IBM Plex Mono',monospace; font-size:28px; font-weight:900; color:var(--orange); }
+.time-result .tr-hint { font-size:12px; color:var(--muted); }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead tr { background:#f8fafc; }
+th { padding:9px 10px; border:1px solid var(--border); font-size:11px; font-weight:700; text-align:center; white-space:nowrap; color:var(--text); }
+td { padding:0; border:1px solid var(--border); text-align:center; }
+
+/* Static cell */
+td.static { padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-weight:700; background:#f8fafc; }
+td.static.f-val { color:var(--green); }
+td.static.m-val { color:var(--accent); }
+td.static.t-val { color:var(--orange); font-size:15px; }
+
+/* Student input cell */
+td.student { background:var(--yellow-bg); }
+td.student input {
+  width:100%; height:100%; min-height:36px;
+  border:none; background:transparent;
+  font-family:'IBM Plex Mono',monospace; font-size:13px;
+  text-align:center; color:var(--text);
+  padding:6px 4px;
+  outline:none;
+}
+td.student input:focus { background:#fff8e1; }
+td.student input.correct { background:#d1fae5; color:var(--green); font-weight:700; }
+td.student input.wrong   { background:#fee2e2; color:var(--red); }
+td.student input.pending { background:var(--yellow-bg); }
+
+/* Check button inside td */
+td.check-td { padding:4px 6px; background:#f8fafc; }
+.check-btn { background:var(--accent); color:#fff; font-size:11px; padding:5px 10px; border-radius:5px; white-space:nowrap; }
+.check-btn:hover { filter:brightness(1.1); }
+.check-btn:disabled { opacity:.35; }
+.check-done-yes { font-size:18px; }
+.check-done-no  { font-size:18px; color:var(--red); }
+
+/* CHART */
+.chart-wrap { margin-top:16px; }
+.chart-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+canvas.chart { width:100%; height:145px; display:block; background:#f8fafc; border:1px solid var(--border); border-radius:6px; }
+
+/* CONCLUSION */
+.concl { border-radius:8px; padding:14px 16px; margin-top:14px; border:1px solid; display:none; }
+.concl.blue   { background:var(--blue-bg);   border-color:#bfdbfe; }
+.concl.green  { background:var(--green-bg);  border-color:#bbf7d0; }
+.concl.purple { background:var(--purple-bg); border-color:#ddd6fe; }
+.concl.orange { background:var(--orange-bg); border-color:#fde68a; }
+.concl h4 { font-size:13px; font-weight:700; margin-bottom:6px; }
+.concl p, .concl li { font-size:13px; line-height:1.7; }
+
+/* FORMULA HINT */
+.formula-hint { display:inline-block; background:#1e293b; color:#f1f5f9; font-family:'IBM Plex Mono',monospace; font-size:12px; border-radius:5px; padding:3px 10px; margin:2px 0; }
+
+/* LEGEND */
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-size:12px; }
+.leg { display:flex; align-items:center; gap:5px; }
+.leg-box { width:14px; height:14px; border-radius:3px; }
+
+/* EXP3 */
+.exp3-inputs { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.exp3-field label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:4px; }
+.exp3-field input[type=number] { width:100%; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-family:'IBM Plex Mono',monospace; font-size:16px; outline:none; }
+.exp3-field input:focus { border-color:var(--accent); }
+
+.score-bar { margin-top:18px; background:var(--light); border:1px solid var(--border); border-radius:8px; padding:14px 16px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.score-val { font-family:'IBM Plex Mono',monospace; font-size:28px; font-weight:900; color:var(--accent); }
+.score-label { font-size:12px; color:var(--muted); }
+
+footer { text-align:center; padding:20px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); margin-top:8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">ЛР №3</div>
+  <div>
+    <h1>Второй закон Ньютона</h1>
+    <div style="font-size:12px;opacity:.8">ПЗ2 · 1 курс · СПО · Юриспруденция</div>
+  </div>
+  <div class="hright">Физика<br>Виртуальная лаборатория</div>
+</header>
+
+<div class="wrap">
+
+<!-- ЦЕЛЬ + ТЕОРИЯ -->
+<div class="info goal">
+  <div class="ico">📋</div>
+  <div>
+    <h3>Цель занятия</h3>
+    <p>Экспериментально исследовать второй закон Ньютона. Установить зависимость ускорения от силы и от массы тела. Связать результаты с реальными задачами о движении автомобиля.</p>
+  </div>
+</div>
+
+<div class="info theory">
+  <div class="ico">📐</div>
+  <div>
+    <h3>Формулы — используйте при расчётах</h3>
+    <ul>
+      <li><strong>Второй закон Ньютона:</strong> F = m · a &nbsp;→&nbsp; <strong>a = F / m</strong></li>
+      <li><strong>Из кинематики</strong> (равноускоренное движение из покоя): S = a·t² / 2 &nbsp;→&nbsp; <strong>a = 2S / t²</strong></li>
+      <li>Чем больше F → тем больше a (при той же массе).</li>
+      <li>Чем больше m → тем меньше a (при той же силе).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="info tip">
+  <div class="ico">✏️</div>
+  <div>
+    <h3>Как работать с таблицами</h3>
+    <ul>
+      <li>Симуляция покажет вам только <strong>время t</strong> — жёлтый таймер на экране.</li>
+      <li>Все остальные значения вы <strong>считаете сами по формулам</strong> и вводите в жёлтые ячейки.</li>
+      <li>После заполнения строки нажмите <strong>«Проверить»</strong> — система укажет на ошибки.</li>
+      <li>Записать строку в итоговую таблицу можно только после правильного расчёта.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════ ОПЫТ 1 ═══════════ -->
+<div class="card">
+  <div class="card-head blue">🔬 ОПЫТ 1 — Зависимость ускорения от силы &nbsp;(масса постоянна: m = 20 кг)</div>
+  <div class="card-body">
+
+    <div class="legend">
+      <div class="leg"><div class="leg-box" style="background:#fef3c7;border:1px solid #fcd34d"></div> Жёлтые ячейки — вводите сами</div>
+      <div class="leg"><div class="leg-box" style="background:#d1fae5"></div> Зелёные — верно</div>
+      <div class="leg"><div class="leg-box" style="background:#fee2e2"></div> Красные — ошибка, пересчитайте</div>
+    </div>
+
+    <canvas class="sim-canvas" id="sim1cv"></canvas>
+
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <label>Масса m (кг) — фиксирована</label>
+        <div class="val-big fixed">20 <span style="font-size:14px;color:var(--muted)">кг</span></div>
+        <div class="fixed-note">★ В этом опыте не менять</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Сила F (Н) — выберите</label>
+        <div class="val-big" id="d1f">10 <span style="font-size:14px;color:var(--muted)">Н</span></div>
+        <input type="range" id="sl1f" min="10" max="50" step="10" value="10">
+      </div>
+      <div class="ctrl-group">
+        <label>Путь S (м)</label>
+        <div class="val-big" id="d1s">1.0 <span style="font-size:14px;color:var(--muted)">м</span></div>
+        <input type="range" id="sl1s" min="0.5" max="2.0" step="0.5" value="1.0">
+      </div>
+    </div>
+
+    <div class="sim-status" id="st1">⬛ Выберите силу F и нажмите ПУСК.</div>
+
+    <div class="btn-row">
+      <button class="btn-play" id="b1play">▶ ПУСК</button>
+      <button class="btn-reset" id="b1reset">↺ СБРОС</button>
+    </div>
+
+    <!-- Время — единственный результат симуляции -->
+    <div class="time-result" id="tr1">
+      <div>
+        <div class="tr-label">⏱ Время опыта t =</div>
+        <div class="tr-val" id="tr1val">—</div>
+      </div>
+      <div class="tr-hint">
+        Запишите t.<br>
+        Теперь рассчитайте сами:<br>
+        <span class="formula-hint">a_изм = 2·S / t²</span><br>
+        <span class="formula-hint">a_расч = F / m</span>
+      </div>
+    </div>
+
+    <!-- ТАБЛИЦА 1 -->
+    <div class="tbl-wrap">
+      <table id="tbl1">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>m (кг)</th>
+            <th>F (Н)</th>
+            <th>S (м)</th>
+            <th>t (с)<br><small style="color:var(--orange)">из симул.</small></th>
+            <th>a<sub>изм</sub> = 2S/t² <br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>a<sub>расч</sub> = F/m <br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>Совпад.?<br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>Проверка</th>
+          </tr>
+        </thead>
+        <tbody id="tb1body">
+          <!-- rows generated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">📈 График a(F) — строится по проверенным строкам</div>
+      <canvas class="chart" id="ch1"></canvas>
+    </div>
+
+    <div class="concl blue" id="cn1">
+      <h4 style="color:var(--accent)">✅ Вывод по Опыту 1:</h4>
+      <p>При постоянной массе ускорение <strong>возрастает</strong> с увеличением силы — зависимость <strong>прямая</strong>. Это подтверждает второй закон Ньютона: <strong>a = F / m</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ОПЫТ 2 ═══════════ -->
+<div class="card">
+  <div class="card-head green">🔬 ОПЫТ 2 — Зависимость ускорения от массы &nbsp;(сила постоянна: F = 30 Н)</div>
+  <div class="card-body">
+
+    <canvas class="sim-canvas" id="sim2cv"></canvas>
+
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <label>Сила F (Н) — фиксирована</label>
+        <div class="val-big fixed">30 <span style="font-size:14px;color:var(--muted)">Н</span></div>
+        <div class="fixed-note">★ В этом опыте не менять</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Масса m (кг) — выберите</label>
+        <div class="val-big" id="d2m">10 <span style="font-size:14px;color:var(--muted)">кг</span></div>
+        <input type="range" id="sl2m" min="10" max="50" step="10" value="10">
+      </div>
+      <div class="ctrl-group">
+        <label>Путь S (м)</label>
+        <div class="val-big" id="d2s">1.0 <span style="font-size:14px;color:var(--muted)">м</span></div>
+        <input type="range" id="sl2s" min="0.5" max="2.0" step="0.5" value="1.0">
+      </div>
+    </div>
+
+    <div class="sim-status" id="st2">⬛ Выберите массу m и нажмите ПУСК.</div>
+
+    <div class="btn-row">
+      <button class="btn-play" id="b2play">▶ ПУСК</button>
+      <button class="btn-reset" id="b2reset">↺ СБРОС</button>
+    </div>
+
+    <div class="time-result" id="tr2">
+      <div>
+        <div class="tr-label">⏱ Время опыта t =</div>
+        <div class="tr-val" id="tr2val">—</div>
+      </div>
+      <div class="tr-hint">
+        Запишите t.<br>
+        Теперь рассчитайте сами:<br>
+        <span class="formula-hint">a_изм = 2·S / t²</span><br>
+        <span class="formula-hint">a_расч = F / m</span>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="tbl2">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>F (Н)</th>
+            <th>m (кг)</th>
+            <th>S (м)</th>
+            <th>t (с)<br><small style="color:var(--orange)">из симул.</small></th>
+            <th>a<sub>изм</sub> = 2S/t² <br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>a<sub>расч</sub> = F/m <br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>Совпад.?<br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>Проверка</th>
+          </tr>
+        </thead>
+        <tbody id="tb2body">
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">📈 График a(m) — строится по проверенным строкам</div>
+      <canvas class="chart" id="ch2"></canvas>
+    </div>
+
+    <div class="concl green" id="cn2">
+      <h4 style="color:var(--green)">✅ Вывод по Опыту 2:</h4>
+      <p>При постоянной силе ускорение <strong>убывает</strong> с увеличением массы — зависимость <strong>обратная</strong>. Это подтверждает второй закон Ньютона: <strong>a = F / m</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ОПЫТ 3 ═══════════ -->
+<div class="card">
+  <div class="card-head purple">🔬 ОПЫТ 3 — Самостоятельная проверка</div>
+  <div class="card-body">
+    <p style="color:var(--muted);margin-bottom:14px;font-size:13px">Установите любые значения F и m. <strong>До запуска</strong> — рассчитайте ожидаемое ускорение по формуле. Затем запустите симуляцию и сравните.</p>
+
+    <div class="exp3-inputs">
+      <div class="exp3-field">
+        <label>Задайте F (Н)</label>
+        <input type="number" id="e3f" min="5" max="200" step="5" value="40" placeholder="Н">
+      </div>
+      <div class="exp3-field">
+        <label>Задайте m (кг)</label>
+        <input type="number" id="e3m" min="5" max="200" step="5" value="20" placeholder="кг">
+      </div>
+      <div class="exp3-field">
+        <label>Путь S (м)</label>
+        <input type="number" id="e3s" min="0.5" max="3.0" step="0.5" value="1.0" placeholder="м">
+      </div>
+      <div class="exp3-field">
+        <label>Ваш расчёт a_расч = F/m (м/с²)</label>
+        <input type="number" id="e3ath_inp" step="0.001" placeholder="введите a = F/m">
+      </div>
+    </div>
+
+    <canvas class="sim-canvas" id="sim3cv"></canvas>
+
+    <div class="sim-status" id="st3">⬛ Введите F, m, S и ваш расчёт a_расч. Затем нажмите ПУСК.</div>
+    <div class="btn-row">
+      <button class="btn-play" id="b3play" style="background:var(--purple)">▶ ПУСК</button>
+      <button class="btn-reset" id="b3reset">↺ СБРОС</button>
+    </div>
+
+    <div class="time-result" id="tr3">
+      <div>
+        <div class="tr-label">⏱ Время опыта t =</div>
+        <div class="tr-val" id="tr3val">—</div>
+      </div>
+      <div class="tr-hint">
+        Теперь рассчитайте <strong>a_изм = 2S / t²</strong><br>
+        и введите ниже для проверки.
+      </div>
+    </div>
+
+    <div class="tbl-wrap" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>F (Н)</th><th>m (кг)</th><th>S (м)</th>
+            <th>t (с)<br><small style="color:var(--orange)">из симул.</small></th>
+            <th>a_расч = F/m<br><small style="color:var(--orange)">(ваш расчёт)</small></th>
+            <th>a_изм = 2S/t²<br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>δ (%)<br><small style="color:var(--orange)">(вводите)</small></th>
+            <th>Проверка</th>
+          </tr>
+        </thead>
+        <tbody id="tb3body"></tbody>
+      </table>
+    </div>
+
+    <div class="concl purple" id="cn3">
+      <h4 style="color:var(--purple)">✅ Вывод по Опыту 3:</h4>
+      <p>Расчётные значения ускорения совпадают с экспериментальными (δ < 5%). Второй закон Ньютона <strong>подтверждён</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ИТОГОВЫЙ ВЫВОД -->
+<div class="card" id="finalCard" style="display:none">
+  <div class="card-head orange">🏁 Итоговый вывод по лабораторной работе</div>
+  <div class="card-body">
+    <div class="concl orange" id="cnFinal" style="display:block">
+      <h4 style="color:var(--orange)">Общий вывод:</h4>
+      <p>В ходе трёх опытов экспериментально установлено:<br>
+      1. Ускорение тела <strong>прямо пропорционально</strong> приложенной силе при постоянной массе.<br>
+      2. Ускорение тела <strong>обратно пропорционально</strong> его массе при постоянной силе.<br>
+      Это полностью соответствует <strong>второму закону Ньютона: F = m · a</strong>.<br>
+      Применение: ускорение торможения автомобиля <em>a = μ·g</em> не зависит от его массы.</p>
+    </div>
+    <div class="score-bar">
+      <div><div class="score-label">Правильных расчётов</div><div class="score-val" id="scoreVal">0 / 0</div></div>
+      <div style="font-size:13px;color:var(--muted)">Строки засчитываются только после успешной проверки.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+<footer>Виртуальная лаборатория · ЛР №3 · Второй закон Ньютона · ПЗ2 · 1 курс СПО</footer>
+
+<script>
+// ══════════════════════════════════════════════════
+// SIMULATION CLASS
+// ══════════════════════════════════════════════════
+class Sim {
+  constructor(cvId, accentColor) {
+    this.cv  = document.getElementById(cvId);
+    this.ctx = this.cv.getContext('2d');
+    this.col = accentColor;
+    this.running = false;
+    this.cartX = 0; this.cartVel = 0;
+    this.elapsed = 0; this.lastTs = null;
+    this.animId = null;
+    this.simA = 0; this.simS = 1; this.finalT = 0;
+    this.onDone = null;
+    this._resize();
+    window.addEventListener('resize', () => { this._resize(); if (!this.running) this._draw(this._sx()); });
+    this._draw(this._sx());
+  }
+  _resize() { this.cv.width = this.cv.offsetWidth; this.cv.height = this.cv.offsetHeight; }
+  _sx()  { return 38; }
+  _maxX(){ return this.cv.width - 72; }
+  _ty()  { return Math.round(this.cv.height * 0.62); }
+
+  _draw(cx) {
+    const cv = this.cv, c = this.ctx;
+    c.clearRect(0,0,cv.width,cv.height);
+    const ty = this._ty(), px = cv.width - 54;
+    const CW = 54, CH = 24;
+    const frac = Math.min((cx - this._sx()) / Math.max(this._maxX() - this._sx(), 1), 1);
+
+    // track
+    c.strokeStyle='#2d3748'; c.lineWidth=2.5;
+    c.beginPath(); c.moveTo(28,ty); c.lineTo(px,ty); c.stroke();
+
+    // pulley
+    c.strokeStyle=this.col; c.lineWidth=2.5;
+    c.beginPath(); c.arc(px, ty-15, 11, 0, Math.PI*2); c.stroke();
+    c.fillStyle='#0d1117'; c.fill();
+    c.strokeStyle='#4a5568'; c.lineWidth=1.2;
+    c.beginPath(); c.arc(px, ty-15, 4, 0, Math.PI*2); c.stroke();
+
+    // hanging rope + weight
+    const wY = ty-15+12 + frac*35;
+    c.strokeStyle='#4a5568'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(px, ty-4); c.lineTo(px, wY); c.stroke();
+    c.fillStyle=this.col;
+    c.beginPath(); c.roundRect(px-10, wY, 20, 22, 3); c.fill();
+    c.fillStyle='#000'; c.font='bold 7px IBM Plex Mono'; c.textAlign='center';
+    c.fillText('F', px, wY+14);
+
+    // rope cart→pulley
+    c.strokeStyle='#4a5568'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(cx+CW, ty-CH/2); c.lineTo(px, ty-15); c.stroke();
+
+    // cart
+    const cy2 = ty-CH;
+    c.fillStyle=this.col;
+    c.beginPath(); c.roundRect(cx, cy2, CW, CH, 4); c.fill();
+    c.fillStyle='rgba(0,0,0,0.5)'; c.font='bold 8px IBM Plex Mono'; c.textAlign='center';
+    c.fillText('m', cx+CW/2, cy2+CH/2+3);
+
+    // wheels
+    [cx+10, cx+CW-10].forEach(wx => {
+      c.beginPath(); c.arc(wx, ty+4, 5, 0, Math.PI*2);
+      c.fillStyle='#1a202c'; c.fill();
+      c.strokeStyle='#4a5568'; c.lineWidth=1; c.stroke();
+    });
+
+    // velocity arrow
+    if (this.running && this.cartVel > 0.005) {
+      const al = Math.min(this.cartVel*12, 46);
+      c.strokeStyle='#48bb78'; c.lineWidth=1.5;
+      c.beginPath(); c.moveTo(cx+CW, cy2+CH/2); c.lineTo(cx+CW+al, cy2+CH/2); c.stroke();
+      c.fillStyle='#48bb78';
+      c.beginPath();
+      c.moveTo(cx+CW+al, cy2+CH/2-4); c.lineTo(cx+CW+al+8, cy2+CH/2); c.lineTo(cx+CW+al, cy2+CH/2+4);
+      c.fill();
+    }
+
+    // timer
+    if (this.running || this.elapsed > 0) {
+      c.fillStyle='rgba(254,243,199,0.92)';
+      c.font='bold 14px IBM Plex Mono'; c.textAlign='right';
+      c.fillText('t = '+this.elapsed.toFixed(2)+' с', cv.width-10, 20);
+    }
+    c.textAlign='left';
+  }
+
+  start(F, M, S) {
+    if (this.running) return;
+    this.simA=F/M; this.simS=S;
+    this.cartX=this._sx(); this.cartVel=0; this.elapsed=0;
+    this.lastTs=null; this.running=true;
+    this.animId=requestAnimationFrame(ts=>this._loop(ts));
+  }
+
+  _loop(ts) {
+    if (!this.running) return;
+    if (!this.lastTs) this.lastTs=ts;
+    const dt = Math.min((ts-this.lastTs)/1000, 0.05);
+    this.lastTs=ts;
+    this.elapsed += dt;
+    this.cartVel += this.simA*dt;
+    const ppm = (this._maxX()-this._sx()) / Math.max(this.simS, 0.5);
+    this.cartX  += this.cartVel*dt*ppm;
+    if ((this.cartX-this._sx())/ppm >= this.simS) {
+      this.cartX = this._sx()+this.simS*ppm;
+      this._draw(this.cartX);
+      this.running=false; this.finalT=this.elapsed;
+      if (this.onDone) this.onDone(this.finalT);
+      return;
+    }
+    this._draw(this.cartX);
+    this.animId=requestAnimationFrame(ts2=>this._loop(ts2));
+  }
+
+  reset() {
+    this.running=false;
+    if (this.animId) cancelAnimationFrame(this.animId);
+    this.cartX=this._sx(); this.cartVel=0; this.elapsed=0; this.finalT=0;
+    this._draw(this._sx());
+  }
+}
+
+// ══════════════════════════════════════════════════
+// TOLERANCE CHECK  (5% or 0.05 m/s² absolute)
+// ══════════════════════════════════════════════════
+function close(got, expected) {
+  if (!expected || !got || isNaN(got)) return false;
+  const pct = Math.abs((got-expected)/expected);
+  const abs = Math.abs(got-expected);
+  return pct < 0.06 || abs < 0.05;
+}
+
+// ══════════════════════════════════════════════════
+// SCORE TRACKING
+// ══════════════════════════════════════════════════
+let totalChecked=0, totalCorrect=0;
+function addScore(correct) {
+  totalChecked++;
+  if (correct) totalCorrect++;
+  document.getElementById('scoreVal').textContent = totalCorrect+' / '+totalChecked;
+  if (totalChecked >= 4) document.getElementById('finalCard').style.display='block';
+}
+
+// ══════════════════════════════════════════════════
+// CHART RENDERER
+// ══════════════════════════════════════════════════
+function drawChart(cvId, pts, xLabel, yLabel, color) {
+  const cv = document.getElementById(cvId);
+  const c  = cv.getContext('2d');
+  cv.width = cv.offsetWidth; cv.height = cv.offsetHeight;
+  const P={l:50,r:14,t:12,b:34};
+  const cw=cv.width-P.l-P.r, ch=cv.height-P.t-P.b;
+
+  c.clearRect(0,0,cv.width,cv.height);
+  // grid
+  c.strokeStyle='#e2e8f0'; c.lineWidth=1;
+  for (let i=0;i<=4;i++) {
+    const y=P.t+ch-i*ch/4; c.beginPath(); c.moveTo(P.l,y); c.lineTo(P.l+cw,y); c.stroke();
+    const x=P.l+i*cw/4;   c.beginPath(); c.moveTo(x,P.t); c.lineTo(x,P.t+ch); c.stroke();
+  }
+  // axes
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(P.l,P.t); c.lineTo(P.l,P.t+ch); c.lineTo(P.l+cw,P.t+ch); c.stroke();
+  // labels
+  c.fillStyle='#64748b'; c.font='10px IBM Plex Mono'; c.textAlign='center';
+  c.fillText(xLabel, P.l+cw/2, cv.height-3);
+  c.save(); c.translate(13,P.t+ch/2); c.rotate(-Math.PI/2);
+  c.fillText(yLabel,0,0); c.restore();
+
+  if (pts.length < 2) {
+    c.fillStyle='#cbd5e1'; c.font='11px IBM Plex Mono'; c.textAlign='center';
+    c.fillText('Проверьте ≥ 2 строки для графика', P.l+cw/2, P.t+ch/2);
+    return;
+  }
+
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  const xMn=Math.min(...xs), xMx=Math.max(...xs);
+  const yMn=0, yMx=Math.max(...ys)*1.3||1;
+  const toC=(x,y)=>({
+    cx: P.l+(xMx===xMn ? cw/2 : (x-xMn)/(xMx-xMn)*cw),
+    cy: P.t+ch-(y-yMn)/(yMx-yMn)*ch
+  });
+
+  // axis ticks
+  c.fillStyle='#94a3b8'; c.font='9px IBM Plex Mono'; c.textAlign='center';
+  [xMn,(xMn+xMx)/2,xMx].forEach(v=>{ const{cx}=toC(v,0); c.fillText(v.toFixed(1),cx,P.t+ch+14); });
+  c.textAlign='right';
+  [0,yMx/2,yMx].forEach(v=>{ const{cy}=toC(xMn,v); c.fillText(v.toFixed(2),P.l-4,cy+3); });
+
+  // trend line
+  const n=pts.length;
+  const sx=xs.reduce((a,b)=>a+b,0), sy=ys.reduce((a,b)=>a+b,0);
+  const sxy=pts.reduce((a,p)=>a+p[0]*p[1],0), sx2=xs.reduce((a,b)=>a+b*b,0);
+  const sl=(n*sxy-sx*sy)/(n*sx2-sx*sx||1), ic=(sy-sl*sx)/n;
+  const t0=toC(xMn,sl*xMn+ic), t1=toC(xMx,sl*xMx+ic);
+  c.strokeStyle='rgba(251,191,36,0.6)'; c.lineWidth=1.5; c.setLineDash([4,4]);
+  c.beginPath(); c.moveTo(t0.cx,t0.cy); c.lineTo(t1.cx,t1.cy); c.stroke(); c.setLineDash([]);
+
+  // line
+  c.strokeStyle=color; c.lineWidth=2;
+  c.beginPath(); pts.forEach((p,i)=>{ const{cx,cy}=toC(p[0],p[1]); i===0?c.moveTo(cx,cy):c.lineTo(cx,cy); }); c.stroke();
+  // dots
+  pts.forEach(p=>{ const{cx,cy}=toC(p[0],p[1]); c.beginPath(); c.arc(cx,cy,4,0,Math.PI*2); c.fillStyle=color; c.fill(); c.strokeStyle='#fff'; c.lineWidth=1.5; c.stroke(); });
+}
+
+// ══════════════════════════════════════════════════
+// ОПЫТ 1 — F varies, M=20 fixed
+// ══════════════════════════════════════════════════
+const sim1 = new Sim('sim1cv','#3b82f6');
+const sl1f = document.getElementById('sl1f');
+const sl1s = document.getElementById('sl1s');
+
+// Data store: key = F value, value = {t, S, confirmed}
+const data1 = {};  // {F: {t, S, aExp_correct, aTh_correct}}
+let cur1 = { F:10, S:1.0, t:null };
+
+function upd1() {
+  cur1.F = parseFloat(sl1f.value);
+  cur1.S = parseFloat(sl1s.value);
+  document.getElementById('d1f').innerHTML = cur1.F+' <span style="font-size:14px;color:var(--muted)">Н</span>';
+  document.getElementById('d1s').innerHTML = cur1.S.toFixed(1)+' <span style="font-size:14px;color:var(--muted)">м</span>';
+}
+sl1f.addEventListener('input', upd1);
+sl1s.addEventListener('input', upd1);
+upd1();
+
+function buildTbl1() {
+  const fVals = [10,20,30,40,50];
+  const body  = document.getElementById('tb1body');
+  body.innerHTML = '';
+  fVals.forEach((F,idx) => {
+    const n   = idx+1;
+    const row = document.createElement('tr');
+    row.id = 'r1_'+n;
+    const d = data1[F] || {};
+    const tDisp = d.t != null ? d.t.toFixed(3)+' с' : '—';
+    const tClass = d.t != null ? 'static t-val' : 'static';
+    const locked = d.confirmed;
+
+    row.innerHTML = `
+      <td class="static">${n}</td>
+      <td class="static m-val">20</td>
+      <td class="static f-val">${F}</td>
+      <td class="static">${d.S != null ? d.S.toFixed(1) : '—'}</td>
+      <td class="${tClass}" id="t1t_${n}">${tDisp}</td>
+      <td class="student"><input ${locked?'disabled':''} type="number" step="0.001" id="i1ae_${n}" placeholder="a_изм" class="${d.ae_ok===true?'correct':d.ae_ok===false?'wrong':'pending'}" value="${d.ae_inp||''}"></td>
+      <td class="student"><input ${locked?'disabled':''} type="number" step="0.001" id="i1at_${n}" placeholder="a_расч" class="${d.at_ok===true?'correct':d.at_ok===false?'wrong':'pending'}" value="${d.at_inp||''}"></td>
+      <td class="student"><input ${locked?'disabled':''} type="text"   id="i1cm_${n}" placeholder="да/нет" class="${d.cm_ok===true?'correct':d.cm_ok===false?'wrong':'pending'}" value="${d.cm_inp||''}"></td>
+      <td class="check-td">${
+        locked
+          ? '<span class="check-done-yes">✅</span>'
+          : d.t != null
+            ? `<button class="check-btn" onclick="check1(${n},${F})">Проверить</button>`
+            : '<span style="font-size:11px;color:var(--muted)">Сначала запустите</span>'
+      }</td>
+    `;
+    body.appendChild(row);
+  });
+}
+
+function check1(n, F) {
+  const d = data1[F];
+  if (!d || d.t == null) return;
+  const aTh  = F / 20;
+  const aExp = 2*d.S/(d.t*d.t);
+
+  const ae_inp = parseFloat(document.getElementById('i1ae_'+n).value);
+  const at_inp = parseFloat(document.getElementById('i1at_'+n).value);
+  const cm_inp = (document.getElementById('i1cm_'+n).value||'').trim().toLowerCase();
+
+  const ae_ok = close(ae_inp, aExp);
+  const at_ok = close(at_inp, aTh);
+  const cm_ok = cm_inp === 'да' || cm_inp === 'yes' || cm_inp === '+';
+
+  const allOk = ae_ok && at_ok && cm_ok;
+
+  // Store results
+  d.ae_ok = ae_ok; d.ae_inp = ae_inp;
+  d.at_ok = at_ok; d.at_inp = at_inp;
+  d.cm_ok = cm_ok; d.cm_inp = cm_inp;
+  d.confirmed = allOk;
+
+  addScore(allOk);
+  buildTbl1();
+
+  if (!allOk) {
+    // Hint
+    let hints = [];
+    if (!ae_ok) hints.push(`a_изм = 2·${d.S} / ${d.t.toFixed(3)}² = ${aExp.toFixed(3)} м/с²`);
+    if (!at_ok) hints.push(`a_расч = ${F} / 20 = ${aTh.toFixed(3)} м/с²`);
+    if (!cm_ok) hints.push(`"Совпадает?" — введите слово: да`);
+    alert('Ошибка в строке '+n+'.\nПодсказка:\n'+hints.join('\n'));
+  } else {
+    // Update chart
+    const pts = Object.entries(data1)
+      .filter(([,v])=>v.confirmed)
+      .map(([f,v])=>[parseFloat(f), 2*v.S/(v.t*v.t)]);
+    drawChart('ch1', pts, 'F (Н)', 'a (м/с²)', '#3b82f6');
+    // show conclusion if ≥3 confirmed
+    const confirmed = Object.values(data1).filter(v=>v.confirmed).length;
+    if (confirmed >= 3) document.getElementById('cn1').style.display = 'block';
+  }
+}
+
+sim1.onDone = (t) => {
+  const F = cur1.F, S = cur1.S;
+  data1[F] = data1[F] || {};
+  data1[F].t = t; data1[F].S = S;
+  data1[F].confirmed = false;
+  data1[F].ae_ok = undefined; data1[F].at_ok = undefined; data1[F].cm_ok = undefined;
+  data1[F].ae_inp = ''; data1[F].at_inp = ''; data1[F].cm_inp = '';
+
+  document.getElementById('tr1val').textContent = t.toFixed(3)+' с';
+  document.getElementById('tr1').classList.add('show');
+  document.getElementById('st1').textContent  = '✔ Опыт завершён! t = '+t.toFixed(3)+' с. Теперь считайте и заполняйте таблицу.';
+  document.getElementById('st1').className    = 'sim-status done';
+  document.getElementById('b1play').disabled  = false;
+  buildTbl1();
+};
+
+document.getElementById('b1play').addEventListener('click', () => {
+  document.getElementById('b1play').disabled = true;
+  document.getElementById('tr1').classList.remove('show');
+  document.getElementById('st1').textContent = '⏱ Эксперимент идёт...';
+  document.getElementById('st1').className   = 'sim-status running';
+  sim1.start(cur1.F, 20, cur1.S);
+});
+document.getElementById('b1reset').addEventListener('click', () => {
+  sim1.reset();
+  document.getElementById('b1play').disabled = false;
+  document.getElementById('st1').textContent = '⬛ Выберите силу F и нажмите ПУСК.';
+  document.getElementById('st1').className   = 'sim-status';
+  document.getElementById('tr1').classList.remove('show');
+});
+
+buildTbl1();
+
+// ══════════════════════════════════════════════════
+// ОПЫТ 2 — M varies, F=30 fixed
+// ══════════════════════════════════════════════════
+const sim2 = new Sim('sim2cv','#10b981');
+const sl2m = document.getElementById('sl2m');
+const sl2s = document.getElementById('sl2s');
+const data2 = {};
+let cur2 = { M:10, S:1.0, t:null };
+
+function upd2() {
+  cur2.M = parseFloat(sl2m.value);
+  cur2.S = parseFloat(sl2s.value);
+  document.getElementById('d2m').innerHTML = cur2.M+' <span style="font-size:14px;color:var(--muted)">кг</span>';
+  document.getElementById('d2s').innerHTML = cur2.S.toFixed(1)+' <span style="font-size:14px;color:var(--muted)">м</span>';
+}
+sl2m.addEventListener('input', upd2);
+sl2s.addEventListener('input', upd2);
+upd2();
+
+function buildTbl2() {
+  const mVals = [10,20,30,40,50];
+  const body  = document.getElementById('tb2body');
+  body.innerHTML = '';
+  mVals.forEach((M,idx) => {
+    const n   = idx+1;
+    const row = document.createElement('tr');
+    const d   = data2[M] || {};
+    const tDisp = d.t != null ? d.t.toFixed(3)+' с' : '—';
+    const tClass = d.t != null ? 'static t-val' : 'static';
+    const locked = d.confirmed;
+
+    row.innerHTML = `
+      <td class="static">${n}</td>
+      <td class="static f-val">30</td>
+      <td class="static m-val">${M}</td>
+      <td class="static">${d.S != null ? d.S.toFixed(1) : '—'}</td>
+      <td class="${tClass}">${tDisp}</td>
+      <td class="student"><input ${locked?'disabled':''} type="number" step="0.001" id="i2ae_${n}" placeholder="a_изм" class="${d.ae_ok===true?'correct':d.ae_ok===false?'wrong':'pending'}" value="${d.ae_inp||''}"></td>
+      <td class="student"><input ${locked?'disabled':''} type="number" step="0.001" id="i2at_${n}" placeholder="a_расч" class="${d.at_ok===true?'correct':d.at_ok===false?'wrong':'pending'}" value="${d.at_inp||''}"></td>
+      <td class="student"><input ${locked?'disabled':''} type="text"   id="i2cm_${n}" placeholder="да/нет" class="${d.cm_ok===true?'correct':d.cm_ok===false?'wrong':'pending'}" value="${d.cm_inp||''}"></td>
+      <td class="check-td">${
+        locked
+          ? '<span class="check-done-yes">✅</span>'
+          : d.t != null
+            ? `<button class="check-btn" onclick="check2(${n},${M})">Проверить</button>`
+            : '<span style="font-size:11px;color:var(--muted)">Сначала запустите</span>'
+      }</td>
+    `;
+    body.appendChild(row);
+  });
+}
+
+function check2(n, M) {
+  const d = data2[M];
+  if (!d || d.t == null) return;
+  const aTh  = 30 / M;
+  const aExp = 2*d.S/(d.t*d.t);
+
+  const ae_inp = parseFloat(document.getElementById('i2ae_'+n).value);
+  const at_inp = parseFloat(document.getElementById('i2at_'+n).value);
+  const cm_inp = (document.getElementById('i2cm_'+n).value||'').trim().toLowerCase();
+
+  const ae_ok = close(ae_inp, aExp);
+  const at_ok = close(at_inp, aTh);
+  const cm_ok = cm_inp === 'да' || cm_inp === 'yes' || cm_inp === '+';
+  const allOk = ae_ok && at_ok && cm_ok;
+
+  d.ae_ok=ae_ok; d.ae_inp=ae_inp;
+  d.at_ok=at_ok; d.at_inp=at_inp;
+  d.cm_ok=cm_ok; d.cm_inp=cm_inp;
+  d.confirmed=allOk;
+
+  addScore(allOk);
+  buildTbl2();
+
+  if (!allOk) {
+    let hints = [];
+    if (!ae_ok) hints.push(`a_изм = 2·${d.S} / ${d.t.toFixed(3)}² = ${aExp.toFixed(3)} м/с²`);
+    if (!at_ok) hints.push(`a_расч = 30 / ${M} = ${aTh.toFixed(3)} м/с²`);
+    if (!cm_ok) hints.push(`"Совпадает?" — введите слово: да`);
+    alert('Ошибка в строке '+n+'.\nПодсказка:\n'+hints.join('\n'));
+  } else {
+    const pts = Object.entries(data2)
+      .filter(([,v])=>v.confirmed)
+      .map(([m,v])=>[parseFloat(m), 2*v.S/(v.t*v.t)]);
+    drawChart('ch2', pts, 'm (кг)', 'a (м/с²)', '#10b981');
+    const confirmed = Object.values(data2).filter(v=>v.confirmed).length;
+    if (confirmed >= 3) document.getElementById('cn2').style.display = 'block';
+  }
+}
+
+sim2.onDone = (t) => {
+  const M = cur2.M, S = cur2.S;
+  data2[M] = { t, S, confirmed:false, ae_ok:undefined, at_ok:undefined, cm_ok:undefined, ae_inp:'', at_inp:'', cm_inp:'' };
+  document.getElementById('tr2val').textContent = t.toFixed(3)+' с';
+  document.getElementById('tr2').classList.add('show');
+  document.getElementById('st2').textContent = '✔ Опыт завершён! t = '+t.toFixed(3)+' с. Считайте и заполняйте таблицу.';
+  document.getElementById('st2').className   = 'sim-status done';
+  document.getElementById('b2play').disabled = false;
+  buildTbl2();
+};
+
+document.getElementById('b2play').addEventListener('click', () => {
+  document.getElementById('b2play').disabled = true;
+  document.getElementById('tr2').classList.remove('show');
+  document.getElementById('st2').textContent = '⏱ Эксперимент идёт...';
+  document.getElementById('st2').className   = 'sim-status running';
+  sim2.start(30, cur2.M, cur2.S);
+});
+document.getElementById('b2reset').addEventListener('click', () => {
+  sim2.reset();
+  document.getElementById('b2play').disabled = false;
+  document.getElementById('st2').textContent = '⬛ Выберите массу m и нажмите ПУСК.';
+  document.getElementById('st2').className   = 'sim-status';
+  document.getElementById('tr2').classList.remove('show');
+});
+
+buildTbl2();
+
+// ══════════════════════════════════════════════════
+// ОПЫТ 3 — free check
+// ══════════════════════════════════════════════════
+const sim3 = new Sim('sim3cv','#7c3aed');
+let cur3 = { F:40, M:20, S:1.0, t:null };
+let exp3rows = [];
+
+document.getElementById('b3play').addEventListener('click', () => {
+  const F = parseFloat(document.getElementById('e3f').value);
+  const M = parseFloat(document.getElementById('e3m').value);
+  const S = parseFloat(document.getElementById('e3s').value);
+  if (!F||!M||!S||F<=0||M<=0||S<=0) { alert('Введите корректные значения F, m и S.'); return; }
+  cur3 = {F,M,S,t:null};
+  document.getElementById('b3play').disabled = true;
+  document.getElementById('st3').textContent = '⏱ Эксперимент идёт...';
+  document.getElementById('st3').className   = 'sim-status running';
+  document.getElementById('tr3').classList.remove('show');
+  sim3.start(F, M, S);
+});
+
+sim3.onDone = (t) => {
+  cur3.t = t;
+  document.getElementById('tr3val').textContent = t.toFixed(3)+' с';
+  document.getElementById('tr3').classList.add('show');
+  document.getElementById('st3').textContent = '✔ t = '+t.toFixed(3)+' с. Рассчитайте a_изм = 2S/t² и заполните строку ниже.';
+  document.getElementById('st3').className   = 'sim-status done';
+  document.getElementById('b3play').disabled = false;
+  buildTbl3(true);
+};
+
+function buildTbl3(addNew) {
+  const body = document.getElementById('tb3body');
+  // render confirmed rows
+  body.innerHTML = '';
+  exp3rows.forEach((r,i) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="static">${i+1}</td>
+      <td class="static f-val">${r.F}</td>
+      <td class="static m-val">${r.M}</td>
+      <td class="static">${r.S.toFixed(1)}</td>
+      <td class="static t-val">${r.t.toFixed(3)}</td>
+      <td class="static" style="color:var(--purple)">${r.aTh_inp}</td>
+      <td class="static ${r.ae_ok?'':''}"><span style="color:${r.ae_ok?'var(--green)':'var(--red)'}">${r.ae_inp}</span></td>
+      <td class="static"><span style="color:${r.err_ok?'var(--green)':'var(--red)'}">${r.err_inp}</span></td>
+      <td class="check-td"><span class="check-done-${r.all_ok?'yes':'no'}">${r.all_ok?'✅':'⚠️'}</span></td>
+    `;
+    body.appendChild(row);
+  });
+
+  // add input row if we have a fresh result
+  if (addNew && cur3.t != null) {
+    const n = exp3rows.length+1;
+    const row = document.createElement('tr');
+    row.id = 'r3new';
+    row.innerHTML = `
+      <td class="static">${n}</td>
+      <td class="static f-val">${cur3.F}</td>
+      <td class="static m-val">${cur3.M}</td>
+      <td class="static">${cur3.S.toFixed(1)}</td>
+      <td class="static t-val">${cur3.t.toFixed(3)}</td>
+      <td class="student"><input type="number" step="0.001" id="e3ath_row" placeholder="a=F/m"></td>
+      <td class="student"><input type="number" step="0.001" id="e3aexp_row" placeholder="a=2S/t²"></td>
+      <td class="student"><input type="number" step="0.1"   id="e3err_row"  placeholder="δ %"></td>
+      <td class="check-td"><button class="check-btn" onclick="check3()">Проверить</button></td>
+    `;
+    body.appendChild(row);
+    // pre-fill aTh from top inputs
+    const preATh = parseFloat(document.getElementById('e3ath_inp').value);
+    if (!isNaN(preATh)) document.getElementById('e3ath_row').value = preATh;
+  }
+}
+
+function check3() {
+  if (cur3.t == null) return;
+  const F=cur3.F, M=cur3.M, S=cur3.S, t=cur3.t;
+  const aTh  = F/M;
+  const aExp = 2*S/(t*t);
+  const err  = Math.abs((aExp-aTh)/aTh*100);
+
+  const aTh_inp  = parseFloat(document.getElementById('e3ath_row').value);
+  const aExp_inp = parseFloat(document.getElementById('e3aexp_row').value);
+  const err_inp  = parseFloat(document.getElementById('e3err_row').value);
+
+  const ae_ok  = close(aExp_inp, aExp);
+  const at_ok  = close(aTh_inp,  aTh);
+  const err_ok = !isNaN(err_inp) && Math.abs(err_inp-err) < 2;
+  const allOk  = ae_ok && at_ok && err_ok;
+
+  exp3rows.push({ F, M, S, t, aTh_inp, ae_inp:aExp_inp, err_inp, ae_ok, err_ok, all_ok:allOk });
+  cur3.t = null;
+  addScore(allOk);
+  buildTbl3(false);
+
+  if (!allOk) {
+    let hints=[];
+    if (!at_ok)  hints.push(`a_расч = ${F}/${M} = ${aTh.toFixed(3)} м/с²`);
+    if (!ae_ok)  hints.push(`a_изм = 2·${S}/${t.toFixed(3)}² = ${aExp.toFixed(3)} м/с²`);
+    if (!err_ok) hints.push(`δ = |a_изм - a_расч| / a_расч · 100% = ${err.toFixed(1)}%`);
+    alert('Ошибка.\nПодсказка:\n'+hints.join('\n'));
+  } else {
+    if (exp3rows.length >= 2) document.getElementById('cn3').style.display='block';
+  }
+}
+
+document.getElementById('b3reset').addEventListener('click', () => {
+  sim3.reset(); cur3.t=null;
+  document.getElementById('b3play').disabled=false;
+  document.getElementById('st3').textContent='⬛ Введите F, m, S и нажмите ПУСК.';
+  document.getElementById('st3').className='sim-status';
+  document.getElementById('tr3').classList.remove('show');
+  buildTbl3(false);
+});
+
+buildTbl3(false);
+
+// init charts
+window.addEventListener('load', () => { drawChart('ch1',[],'F (Н)','a (м/с²)','#3b82f6'); drawChart('ch2',[],'m (кг)','a (м/с²)','#10b981'); });
+</script>
+</body>
+</html>
